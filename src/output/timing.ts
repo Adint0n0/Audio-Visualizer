@@ -1,4 +1,5 @@
 import { MAX_MEDIA_SECONDS } from '../analysis'
+import { validPixelSize } from './resolution'
 
 export type Container = 'mp4' | 'webm'
 
@@ -27,10 +28,7 @@ export function validateExport(o: ExportOptions) {
     (o.container === 'webm' && o.videoCodec === 'avc')
   )
     throw new Error('Invalid codec/container / 形式とコーデックの組み合わせが無効です')
-  if (
-    ![o.width, o.height].every((n) => Number.isInteger(n) && n >= 2 && n <= 4096) ||
-    o.width * o.height > 8847360
-  )
+  if (!validPixelSize(o))
     throw new Error('Maximum 4096 px per side and 8,847,360 pixels / 最大辺4096・8847360画素まで')
   if (o.videoCodec === 'avc' && (o.width % 2 || o.height % 2))
     throw new Error('H.264 requires even dimensions / H.264は幅・高さを偶数にしてください')
